@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pomtimer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="bg-layer" id="bgA"></div>
   <div class="bg-layer" id="bgB"></div>
 
-  <main>
+  <main class="layout">
     <section class="card timer-card">
       <div class="phase" id="phaseLabel">Ready</div>
 
@@ -44,6 +45,19 @@
 
       <div class="today-line" id="todayLine"></div>
     </section>
+
+    <aside class="card todo-card">
+      <div class="row-between">
+        <h2>Today's to-do</h2>
+        <span class="todo-count" id="todoCount"></span>
+      </div>
+      <form class="todo-add" id="todoForm">
+        <input type="text" id="todoInput" placeholder="Add a to-do…" maxlength="200" autocomplete="off">
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+      <button id="clearDoneBtn" class="ghost small" hidden>Clear completed</button>
+    </aside>
 
     <section class="card">
       <div class="row-between">

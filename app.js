@@ -137,7 +137,9 @@
     render(); renderLog(); openDialog();
   }
 
+  let shownDay = todayKey();
   function tick() {
+    if (todayKey() !== shownDay) { shownDay = todayKey(); render(); } // page left open past midnight
     if (t.running && Date.now() >= t.endTime) {
       if (t.phase === 'work') finishWork(true);
       else if (t.phase === 'break') { notify('Break over', 'Ready for the next cycle?'); goIdle(); }
@@ -179,13 +181,61 @@
     const today = dayOf(todayKey()).cycles;
     const mins = round1(today.reduce((a, c) => a + c.minutes, 0));
     $('todayLine').textContent = `Today: ${today.length} cycle${today.length === 1 ? '' : 's'} · ${mins} min focused`;
+    renderTodos(); // also refreshes which "work on this" buttons are enabled
     renderTimer();
   }
+
+  // ---------- to-do list (today only) ----------
+  const todayTodos = () => (dayOf(todayKey()).todos ||= []);
+
+  function renderTodos() {
+    const todos = todayTodos();
+    const doneCount = todos.filter((x) => x.done).length;
+    $('todoCount').textContent = todos.length ? `${doneCount}/${todos.length} done` : '';
+    $('clearDoneBtn').hidden = doneCount === 0;
+    const canPick = t.phase === 'idle' || t.phase === 'break';
+
+    $('todoList').replaceChildren(...todos.map((item) => h('li', { class: item.done ? 'done' : '' },
+      h('input', {
+        type: 'checkbox', 'aria-label': 'Done', ...(item.done ? { checked: '' } : {}),
+        onchange: (ev) => { item.done = ev.target.checked; save(); renderTodos(); },
+      }),
+      h('span', { class: 'todo-text' }, item.text),
+      h('button', {
+        class: 'icon-btn', title: canPick ? 'Work on this' : 'Finish the current cycle first', 'aria-label': 'Work on this',
+        ...(canPick ? {} : { disabled: '' }),
+        onclick: () => {
+          $('taskInput').value = item.text; S.lastTask = item.text; save();
+          $('taskInput').focus();
+        },
+      }, '▶'),
+      h('button', {
+        class: 'icon-btn', title: 'Delete', 'aria-label': 'Delete to-do',
+        onclick: () => { const d = dayOf(todayKey()); d.todos = d.todos.filter((x) => x.id !== item.id); save(); renderTodos(); renderTaskList(); },
+      }, '×'))));
+  }
+
+  $('todoForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('todoInput').value.trim();
+    if (!text) return;
+    todayTodos().push({ id: uid(), text, done: false });
+    $('todoInput').value = '';
+    save(); renderTodos(); renderTaskList();
+  });
+  $('clearDoneBtn').addEventListener('click', () => {
+    const d = dayOf(todayKey());
+    d.todos = d.todos.filter((x) => !x.done);
+    save(); renderTodos();
+  });
 
   // ---------- rendering: log ----------
   function renderTaskList() {
     const names = new Set();
-    Object.values(S.days).forEach((d) => d.cycles.forEach((c) => names.add(c.task)));
+    Object.values(S.days).forEach((d) => {
+      d.cycles.forEach((c) => names.add(c.task));
+      (d.todos || []).forEach((x) => names.add(x.text));
+    });
     $('taskList').replaceChildren(...[...names].sort().map((n) => h('option', { value: n })));
   }
 
