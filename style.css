@@ -101,7 +101,23 @@ main.layout {
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
 /* ---------- timer ---------- */
-.timer-card { text-align: center; }
+.timer-card { text-align: center; position: relative; }
+.timer-card .pop-btn { position: absolute; top: 10px; right: 12px; margin: 0; }
+
+/* compact layout inside the floating window */
+body.pip {
+  min-height: 100vh;
+  padding: 8px;
+  background-size: cover;
+  background-position: center;
+}
+body.pip .timer-card { padding: 12px 14px; }
+body.pip .durations { display: none; }
+body.pip .ring-wrap { width: 150px; height: 150px; margin: 4px auto 10px; }
+body.pip .time { font-size: 2.3rem; }
+body.pip .task-field { margin-bottom: 8px; }
+body.pip .today-line { margin-top: 8px; }
+body.pip dialog { max-height: 92vh; overflow: auto; padding: 16px; }
 .phase {
   font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--ink-soft); font-weight: 600;

@@ -43,7 +43,11 @@
   const t = S.timer;
 
   // ---------- helpers ----------
-  const $ = (id) => document.getElementById(id);
+  let pipWin = null; // floating (Picture-in-Picture) window, when open
+  // Elements can live in either the page or the floating window, so look in both.
+  const $ = (id) => document.getElementById(id) || (pipWin && pipWin.document.getElementById(id));
+  const bodies = () => (pipWin ? [document.body, pipWin.document.body] : [document.body]);
+  const ask = (msg) => (pipWin || window).confirm(msg);
   const pad = (n) => String(n).padStart(2, '0');
   const dateKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const hhmm = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -88,7 +92,10 @@
   function notify(title, body) {
     beep();
     if ('Notification' in window && Notification.permission === 'granted') {
-      try { new Notification(title, { body }); } catch (e) { /* ignore */ }
+      try {
+        const n = new Notification(title, { body });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch (e) { /* ignore */ }
     }
   }
 
@@ -160,7 +167,7 @@
 
   function render() {
     const p = t.phase;
-    document.body.classList.toggle('is-break', p === 'break');
+    bodies().forEach((b) => b.classList.toggle('is-break', p === 'break'));
     $('phaseLabel').textContent =
       p === 'work' ? (t.running ? 'Focus' : 'Paused — focus')
       : p === 'break' ? (t.running ? (t.kind === 'long' ? 'Long break' : 'Break') : 'Paused — break')
@@ -303,6 +310,9 @@
     $('dlgNote').value = c.note || '';
     $('switchBox').hidden = true;
     $('dlgNewTask').value = '';
+    // Show the prompt where the user is looking: in the floating window if it's open.
+    const doc = pipWin ? pipWin.document : document;
+    if (dlg.ownerDocument !== doc) { if (dlg.open) dlg.close(); doc.body.append(dlg); }
     if (!dlg.open) dlg.showModal();
   }
 
@@ -373,7 +383,7 @@
   $('finishBtn').addEventListener('click', () => finishWork(false));
   $('skipBtn').addEventListener('click', goIdle);
   $('resetBtn').addEventListener('click', () => {
-    if (confirm('Discard this cycle without logging it?')) goIdle();
+    if (ask('Discard this cycle without logging it?')) goIdle();
   });
 
   $('taskInput').addEventListener('input', (e) => {
@@ -425,6 +435,7 @@
     if (instant) { void next.offsetWidth; next.style.transition = ''; }
     activeLayer = 1 - activeLayer;
     [...$('bgThumbs').children].forEach((b, idx) => b.classList.toggle('active', idx === S.settings.bg));
+    applyPipBg();
     save();
   }
   BACKGROUNDS.forEach((bg, i) => {
@@ -435,6 +446,75 @@
   });
   $('bgPrev').addEventListener('click', () => setBg(S.settings.bg - 1));
   $('bgNext').addEventListener('click', () => setBg(S.settings.bg + 1));
+
+  // ---------- floating window (Document Picture-in-Picture; Edge/Chrome 116+) ----------
+  const popBtn = $('popBtn');
+  const supportsPip = 'documentPictureInPicture' in window;
+  let pipPlaceholder = null;
+  let pipTimer = null;
+  if (!supportsPip) popBtn.hidden = true;
+
+  function applyPipBg() {
+    if (!pipWin) return;
+    const url = new URL(BACKGROUNDS[S.settings.bg].file, location.href).href;
+    pipWin.document.body.style.backgroundImage = `url("${url}")`;
+  }
+
+  async function openPip() {
+    let w;
+    try {
+      w = await window.documentPictureInPicture.requestWindow({ width: 340, height: 480 });
+    } catch (e) {
+      alert('Could not open the floating window: ' + e.message);
+      return;
+    }
+    // Copy the page's styles into the new window (absolute URLs, since it has no base).
+    document.querySelectorAll('link[rel="stylesheet"]').forEach((l) => {
+      const c = w.document.createElement('link');
+      c.rel = 'stylesheet'; c.href = l.href;
+      w.document.head.append(c);
+    });
+    w.document.title = 'pomtimer';
+    w.document.body.classList.add('pip');
+
+    // Move the real timer card (keeps all its handlers) into the floating window.
+    const card = document.querySelector('.timer-card');
+    pipPlaceholder = h('section', { class: 'card timer-card' },
+      h('p', { class: 'empty' }, 'The timer is in the floating window.'),
+      h('button', { onclick: () => w.close() }, 'Bring it back'));
+    card.replaceWith(pipPlaceholder);
+    w.document.body.append(card);
+
+    pipWin = w;
+    popBtn.textContent = 'Dock';
+    popBtn.title = 'Return the timer to the page';
+    applyPipBg();
+    // Timers in a hidden page get throttled, so also tick from the floating window.
+    pipTimer = w.setInterval(tick, 250);
+    w.addEventListener('pagehide', closePip);
+    render();
+  }
+
+  function closePip() {
+    if (!pipWin) return;
+    const w = pipWin;
+    const card = w.document.querySelector('.timer-card');
+    pipWin = null;
+    if (pipTimer) { w.clearInterval(pipTimer); pipTimer = null; }
+    if (card && pipPlaceholder) pipPlaceholder.replaceWith(card);
+    pipPlaceholder = null;
+    if (dlg.ownerDocument !== document) {
+      const wasOpen = dlg.open;
+      if (wasOpen) dlg.close();
+      document.body.append(dlg);
+      if (wasOpen) dlg.showModal();
+    }
+    popBtn.textContent = 'Pop out';
+    popBtn.title = 'Pop out as a floating window';
+    render();
+  }
+
+  popBtn.addEventListener('click', () => { if (pipWin) pipWin.close(); else openPip(); });
 
   // ---------- export ----------
   const setStatus = (msg, isErr) => {
