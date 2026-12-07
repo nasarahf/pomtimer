@@ -1,0 +1,178 @@
+:root {
+  --ink: #2b2433;
+  --ink-soft: #6b6275;
+  --accent: #e0577f;
+  --accent-ink: #fff;
+  --card: rgba(255, 252, 250, 0.84);
+  --line: rgba(43, 36, 51, 0.14);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: #2a2540;
+}
+
+/* ---------- backgrounds ---------- */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  z-index: -1;
+}
+.bg-layer.show { opacity: 1; }
+
+.bg-switcher {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  z-index: 5;
+}
+.bg-switcher > button {
+  width: 30px; height: 30px; padding: 0;
+  border-radius: 50%; font-size: 20px; line-height: 1;
+}
+.thumbs { display: flex; gap: 6px; }
+.thumb {
+  width: 34px; height: 34px; padding: 0;
+  border-radius: 50%;
+  background-size: cover; background-position: center;
+  border: 2px solid transparent;
+  opacity: 0.75;
+}
+.thumb:hover { opacity: 1; }
+.thumb.active { border-color: var(--accent); opacity: 1; }
+
+/* ---------- layout ---------- */
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 14px 90px;
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.22);
+}
+.card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* ---------- timer ---------- */
+.timer-card { text-align: center; }
+.phase {
+  font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft); font-weight: 600;
+}
+.ring-wrap { position: relative; width: 220px; height: 220px; margin: 8px auto 14px; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 7; }
+.ring-track { stroke: var(--line); }
+.ring-fill {
+  stroke: var(--accent); stroke-linecap: round;
+  stroke-dasharray: 339.292; stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s linear;
+}
+body.is-break .ring-fill { stroke: #3a9d8f; }
+.time {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 3.1rem; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+
+.task-field, .notes-field, dialog label { display: grid; gap: 4px; text-align: left; font-size: 0.85rem; color: var(--ink-soft); }
+.task-field { margin-bottom: 12px; }
+
+input, textarea, button {
+  font: inherit; color: var(--ink);
+}
+input[type="text"], input[type="url"], input[type="number"], input[type="date"], textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="date"] { width: auto; }
+input.shake { animation: shake 0.3s; border-color: var(--accent); }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+}
+button:hover { background: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.primary:hover { filter: brightness(1.06); background: var(--accent); }
+button.ghost { background: transparent; }
+button[hidden] { display: none; }
+
+.today-line { margin-top: 12px; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ---------- log ---------- */
+#summary table, .cycle-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+#summary { margin-bottom: 10px; }
+th, td { padding: 5px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-soft); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.cycle-note { width: 100%; padding: 3px 6px; font-size: 0.85rem; }
+.del { padding: 0 8px; border: none; background: transparent; color: var(--ink-soft); font-size: 1.1rem; }
+.empty { color: var(--ink-soft); font-size: 0.88rem; margin: 6px 0 10px; }
+.notes-field { margin-top: 12px; }
+
+/* ---------- export / settings ---------- */
+.export-range { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.88rem; }
+.export-range label { display: flex; align-items: center; gap: 6px; }
+.check { margin-top: 10px; font-size: 0.82rem; color: var(--ink-soft); display: flex; gap: 6px; align-items: center; justify-content: center; }
+.status { margin-top: 8px; font-size: 0.85rem; text-align: center; min-height: 1.2em; }
+.status.err { color: #b3261e; }
+
+.settings summary { cursor: pointer; font-weight: 600; }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; font-size: 0.85rem; color: var(--ink-soft); }
+.settings-grid label { display: grid; gap: 4px; }
+.settings-grid .wide { grid-column: 1 / -1; }
+
+/* ---------- dialog ---------- */
+dialog {
+  border: none; border-radius: 18px; padding: 22px;
+  width: min(440px, 92vw);
+  background: #fffaf6;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.45);
+}
+dialog::backdrop { background: rgba(20, 14, 34, 0.55); backdrop-filter: blur(3px); }
+dialog h2 { margin: 0 0 4px; }
+.dlg-task { margin: 0 0 12px; font-weight: 600; }
+dialog form { display: grid; gap: 12px; }
+
+@media (max-width: 420px) {
+  .settings-grid { grid-template-columns: 1fr; }
+  .ring-wrap { width: 190px; height: 190px; }
+  .thumb { width: 28px; height: 28px; }
+}

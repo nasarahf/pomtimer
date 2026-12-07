@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pomtimer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-layer" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+
+  <main>
+    <section class="card timer-card">
+      <div class="phase" id="phaseLabel">Ready</div>
+
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="54"></circle>
+        </svg>
+        <div class="time" id="timeText">25:00</div>
+      </div>
+
+      <label class="task-field">
+        <span>What are you working on?</span>
+        <input id="taskInput" type="text" list="taskList" placeholder="e.g. Draft Q4 report" autocomplete="off" maxlength="200">
+        <datalist id="taskList"></datalist>
+      </label>
+
+      <div class="buttons">
+        <button id="startBtn" class="primary">Start</button>
+        <button id="pauseBtn" hidden>Pause</button>
+        <button id="finishBtn" hidden>Finish early</button>
+        <button id="skipBtn" hidden>Skip break</button>
+        <button id="resetBtn" class="ghost" hidden>Reset</button>
+      </div>
+
+      <div class="today-line" id="todayLine"></div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Log</h2>
+        <input type="date" id="dayPicker">
+      </div>
+      <div id="summary"></div>
+      <div id="cycleList"></div>
+      <label class="notes-field">
+        <span>Notes for the day</span>
+        <textarea id="dayNotes" rows="3" placeholder="Wins, blockers, things to mention at review time…"></textarea>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Export</h2>
+      <div class="export-range">
+        <label>From <input type="date" id="exFrom"></label>
+        <label>To <input type="date" id="exTo"></label>
+      </div>
+      <div class="buttons">
+        <button id="xlsxBtn" class="primary">Download .xlsx</button>
+        <button id="sheetsBtn">Send to Google Sheets</button>
+      </div>
+      <label class="check"><input type="checkbox" id="resendAll"> Resend rows already sent</label>
+      <div class="status" id="exportStatus" role="status"></div>
+    </section>
+
+    <details class="card settings">
+      <summary>Settings</summary>
+      <div class="settings-grid">
+        <label>Work (min) <input type="number" id="setWork" min="0.1" step="0.1"></label>
+        <label>Short break (min) <input type="number" id="setBreak" min="0.1" step="0.1"></label>
+        <label>Long break (min) <input type="number" id="setLong" min="0.1" step="0.1"></label>
+        <label>Long break every <input type="number" id="setEvery" min="1" step="1"> cycles</label>
+        <label class="wide">Google Apps Script web-app URL
+          <input type="url" id="setWebhook" placeholder="https://script.google.com/macros/s/…/exec">
+        </label>
+      </div>
+    </details>
+  </main>
+
+  <nav class="bg-switcher" aria-label="Background">
+    <button id="bgPrev" title="Previous background" aria-label="Previous background">‹</button>
+    <div id="bgThumbs" class="thumbs"></div>
+    <button id="bgNext" title="Next background" aria-label="Next background">›</button>
+  </nav>
+
+  <dialog id="endDialog">
+    <form method="dialog" id="endForm" onsubmit="return false">
+      <h2>Cycle complete 🎉</h2>
+      <p class="dlg-task" id="dlgTask"></p>
+      <label>Note for this cycle (optional)
+        <textarea id="dlgNote" rows="3" placeholder="What did you get done?"></textarea>
+      </label>
+      <div id="switchBox" hidden>
+        <label>Next task
+          <input id="dlgNewTask" type="text" list="taskList" maxlength="200" autocomplete="off">
+        </label>
+      </div>
+      <div class="buttons">
+        <button type="button" id="extendBtn" class="primary">Extend (same task)</button>
+        <button type="button" id="switchBtn">Switch task</button>
+        <button type="button" id="breakBtn">Take a break</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
