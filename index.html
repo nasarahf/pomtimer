@@ -22,6 +22,12 @@
         <div class="time" id="timeText">25:00</div>
       </div>
 
+      <div class="durations" title="Applies to the next cycle you start">
+        <label>Work <input type="number" id="setWork" min="0.1" step="any" inputmode="decimal"> min</label>
+        <label>Break <input type="number" id="setBreak" min="0.1" step="any" inputmode="decimal"> min</label>
+        <label>Long break <input type="number" id="setLong" min="0.1" step="any" inputmode="decimal"> min</label>
+      </div>
+
       <label class="task-field">
         <span>What are you working on?</span>
         <input id="taskInput" type="text" list="taskList" placeholder="e.g. Draft Q4 report" autocomplete="off" maxlength="200">
@@ -69,9 +75,6 @@
     <details class="card settings">
       <summary>Settings</summary>
       <div class="settings-grid">
-        <label>Work (min) <input type="number" id="setWork" min="0.1" step="0.1"></label>
-        <label>Short break (min) <input type="number" id="setBreak" min="0.1" step="0.1"></label>
-        <label>Long break (min) <input type="number" id="setLong" min="0.1" step="0.1"></label>
         <label>Long break every <input type="number" id="setEvery" min="1" step="1"> cycles</label>
         <label class="wide">Google Apps Script web-app URL
           <input type="url" id="setWebhook" placeholder="https://script.google.com/macros/s/…/exec">

@@ -151,6 +151,7 @@
     const rem = active ? remainingMs() : settings().workMin * 60000;
     const total = active ? t.totalMs : settings().workMin * 60000;
     $('timeText').textContent = mmss(rem);
+    $('timeText').classList.toggle('editable', !active && t.phase === 'idle');
     $('ringFill').style.strokeDashoffset = String(RING_LEN * (active ? 1 - rem / total : 0));
     document.title = active ? `${mmss(rem)} · ${t.phase === 'work' ? t.task : 'Break'}` : 'pomtimer';
   }
@@ -352,6 +353,12 @@
       S.settings[key] = v; save(); renderTimer();
     });
   });
+
+  // Clicking the big clock while idle jumps to the work-length field.
+  $('timeText').addEventListener('click', () => {
+    if (t.phase === 'idle') { $('setWork').focus(); $('setWork').select(); }
+  });
+  $('timeText').title = 'Click to edit work length (when idle)';
 
   // ---------- backgrounds ----------
   let activeLayer = 0;
